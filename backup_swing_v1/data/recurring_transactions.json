@@ -1,0 +1,16 @@
+[
+  {
+    "id": "286643f1-e10b-415e-bd4e-d35996cd15fb",
+    "type": "EXPENSE",
+    "category": "Food",
+    "paymentMethod": "Bank Transfer",
+    "amount": 1000.0,
+    "description": "Food",
+    "frequency": "DAILY",
+    "startDate": "2026-12-01",
+    "endDate": "2026-01-01",
+    "active": false,
+    "lastGeneratedDate": null,
+    "createdAt": "2026-12-01T22:56:29.690851400"
+  }
+]

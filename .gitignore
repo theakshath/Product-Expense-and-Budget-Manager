@@ -1,0 +1,7 @@
+target/
+electron/node_modules/
+dist-electron/
+jre21/
+.vscode/bin/
+*.log
+*.class

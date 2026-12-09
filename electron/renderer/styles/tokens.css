@@ -1,0 +1,32 @@
+:root {
+  --bg: #0B1713;
+  --sidebar: #10231B;
+  --card: #18382B;
+  --card-glass: rgba(24, 56, 43, 0.78);
+  --emerald: #20A477;
+  --emerald-glow: rgba(32, 164, 119, 0.35);
+  --sage: #8DBBA2;
+  --champagne: #D6B779;
+  --champagne-soft: rgba(214, 183, 121, 0.16);
+  --text-main: #F5F1E8;
+  --text-secondary: #A6B9AC;
+  --border: #294638;
+  --danger: #EF5350;
+  --warning: #F59E0B;
+  --orange: #EA580C;
+  --radius-card: 18px;
+  --radius-btn: 12px;
+  --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body.theme-light {
+  --bg: #F3F7F4;
+  --sidebar: #10231B;
+  --card: #FFFFFF;
+  --card-glass: rgba(255, 255, 255, 0.92);
+  --text-main: #0F241C;
+  --text-secondary: #4C6B5B;
+  --border: #CBE0D3;
+  --shadow-card: 0 12px 28px rgba(11, 23, 19, 0.08);
+}

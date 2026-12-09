@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c8f8492a-9adf-412c-aeaa-0f1b0d02dda9",
+    "date": "2026-12-09",
+    "type": "INCOME",
+    "category": "Salary",
+    "paymentMethod": "Cash",
+    "amount": 30000.0,
+    "description": "Salary",
+    "createdAt": "2026-12-09T22:11:38.731910500"
+  },
+  {
+    "id": "1f287a62-148c-4a03-a200-d16b72ff3cab",
+    "date": "2026-12-09",
+    "type": "EXPENSE",
+    "category": "Education",
+    "paymentMethod": "Cash",
+    "amount": 21000.0,
+    "description": "Education",
+    "createdAt": "2026-12-09T22:12:28.870477400"
+  },
+  {
+    "id": "7502302f-cf11-4f05-ba27-24e92827a4a0",
+    "date": "2026-12-09",
+    "type": "EXPENSE",
+    "category": "Food",
+    "paymentMethod": "UPI",
+    "amount": 1100.0,
+    "description": "Food",
+    "createdAt": "2026-12-09T22:12:49.836472400"
+  }
+]

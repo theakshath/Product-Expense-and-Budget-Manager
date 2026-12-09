@@ -1,0 +1,4 @@
+{
+  "java.import.maven.enabled": false,
+  "java.compile.nullAnalysis.mode": "disabled"
+}

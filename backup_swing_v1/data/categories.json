@@ -1,0 +1,86 @@
+[
+  {
+    "id": "3e85fd44-3cbc-4153-b2f5-6050abaff091",
+    "name": "Food",
+    "type": "EXPENSE",
+    "colorHex": "#F97316",
+    "defaultCategory": true
+  },
+  {
+    "id": "2b106a49-8c31-4d6c-a8f8-4a59cf77c469",
+    "name": "Travel",
+    "type": "EXPENSE",
+    "colorHex": "#3B82F6",
+    "defaultCategory": true
+  },
+  {
+    "id": "e0a9860f-bb99-4fbe-b924-70992ff7b933",
+    "name": "Shopping",
+    "type": "EXPENSE",
+    "colorHex": "#EC4899",
+    "defaultCategory": true
+  },
+  {
+    "id": "bcd79727-90dd-4a1f-ba47-94d2d4a43b5d",
+    "name": "Education",
+    "type": "EXPENSE",
+    "colorHex": "#8B5CF6",
+    "defaultCategory": true
+  },
+  {
+    "id": "ac808139-4c7a-418a-97f9-5200f41d9c28",
+    "name": "Entertainment",
+    "type": "EXPENSE",
+    "colorHex": "#EAB308",
+    "defaultCategory": true
+  },
+  {
+    "id": "7edf7f24-8eb1-480c-9cfe-df2d02ab2d8b",
+    "name": "Bills",
+    "type": "EXPENSE",
+    "colorHex": "#EF4444",
+    "defaultCategory": true
+  },
+  {
+    "id": "5c33639e-d7dd-446d-adc7-ee0cefd552ff",
+    "name": "Healthcare",
+    "type": "EXPENSE",
+    "colorHex": "#10B981",
+    "defaultCategory": true
+  },
+  {
+    "id": "e9656395-9769-4150-b92c-3c15ef039ca4",
+    "name": "Others",
+    "type": "BOTH",
+    "colorHex": "#64748B",
+    "defaultCategory": true
+  },
+  {
+    "id": "a435d3a2-c054-4738-8a0d-e8f774f29520",
+    "name": "Salary",
+    "type": "INCOME",
+    "colorHex": "#059669",
+    "defaultCategory": true
+  },
+  {
+    "id": "6b976982-9000-479a-9be3-4715eca688bc",
+    "name": "Freelance",
+    "type": "INCOME",
+    "colorHex": "#0EA5E9",
+    "defaultCategory": true
+  },
+  {
+    "id": "ad03536d-24ea-49ab-a1a7-e0afcefe231c",
+    "name": "Investment",
+    "type": "INCOME",
+    "colorHex": "#6366F1",
+    "defaultCategory": true
+  },
+  {
+    "id": "b564e46d-3d07-4980-8a37-28dcc5cb4973",
+    "name": "Gift",
+    "type": "INCOME",
+    "colorHex": "#14B8A6",
+    "defaultCategory": true
+  }
+]

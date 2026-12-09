@@ -1,0 +1,13 @@
+[
+  {
+    "id": "de9d05d1-0b8b-4c5e-8d82-2702dc2687e2",
+    "title": "Electricity",
+    "category": "Others",
+    "amount": 300.0,
+    "dueDate": "2026-12-14",
+    "reminderDate": "2026-12-12",
+    "paid": false,
+    "paidDate": null,
+    "createdAt": "2026-12-09T22:13:19.986598400"
+  }
+]

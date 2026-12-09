@@ -1,0 +1,13 @@
+[
+  {
+    "id": "260ba0fb-b766-4baf-8bf4-7e7173abdaed",
+    "title": "Loan",
+    "category": "Food",
+    "amount": 1000.0,
+    "dueDate": "2026-12-06",
+    "reminderDate": "2026-12-04",
+    "paid": false,
+    "paidDate": null,
+    "createdAt": "2026-12-01T22:57:30.301240"
+  }
+]
