@@ -1,82 +1,56 @@
 package com.expensemanager.api;
 
-import com.expensemanager.manager.RecurringTransactionManager;
-import com.expensemanager.manager.TransactionManager;
-import com.expensemanager.model.RecurringTransaction;
-import com.expensemanager.model.RecurringTransaction.Frequency;
-import com.expensemanager.model.Transaction.TransactionType;
+import com.expensemanager.dto.DomainDtos.RecurringRequest;
+import com.expensemanager.entity.UserEntity;
+import com.expensemanager.security.CurrentUserService;
+import com.expensemanager.service.RecurringTransactionService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/recurring")
 public class RecurringController {
-    private final RecurringTransactionManager recurringManager;
-    private final TransactionManager transactionManager;
+    private final RecurringTransactionService recurringService;
+    private final CurrentUserService currentUserService;
 
-    public RecurringController(RecurringTransactionManager recurringManager, TransactionManager transactionManager) {
-        this.recurringManager = recurringManager;
-        this.transactionManager = transactionManager;
+    public RecurringController(RecurringTransactionService recurringService,
+                               CurrentUserService currentUserService) {
+        this.recurringService = recurringService;
+        this.currentUserService = currentUserService;
     }
 
     @GetMapping
     public List<Map<String, Object>> list() {
-        List<Map<String, Object>> result = new ArrayList<>();
-        for (RecurringTransaction r : recurringManager.getAll()) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", r.getId());
-            m.put("type", r.getType().name());
-            m.put("typeLabel", r.getType().getDisplayName());
-            m.put("category", r.getCategory());
-            m.put("paymentMethod", r.getPaymentMethod());
-            m.put("amount", MoneyUtil.of(r.getAmount()));
-            m.put("description", r.getDescription());
-            m.put("frequency", r.getFrequency().name());
-            m.put("frequencyLabel", r.getFrequency().getDisplayName());
-            m.put("startDate", r.getStartDate().toString());
-            m.put("endDate", r.getEndDate() != null ? r.getEndDate().toString() : null);
-            m.put("lastGeneratedDate", r.getLastGeneratedDate() != null ? r.getLastGeneratedDate().toString() : null);
-            m.put("active", r.isActive());
-            result.add(m);
-        }
-        return result;
+        return recurringService.list(currentUserService.requireUserId());
     }
 
     @PostMapping
-    public ResponseEntity<List<Map<String, Object>>> create(@RequestBody Map<String, Object> body) {
-        TransactionType type = TransactionType.fromString(String.valueOf(body.getOrDefault("type", "EXPENSE")));
-        String category = String.valueOf(body.getOrDefault("category", "Others")).trim();
-        String method = String.valueOf(body.getOrDefault("paymentMethod", "Bank Transfer")).trim();
-        double amount = Double.parseDouble(String.valueOf(body.getOrDefault("amount", "0")));
-        String desc = String.valueOf(body.getOrDefault("description", "")).trim();
-        Frequency freq = Frequency.fromString(String.valueOf(body.getOrDefault("frequency", "MONTHLY")));
-        LocalDate start = LocalDate.parse(String.valueOf(body.getOrDefault("startDate", LocalDate.now().toString())).trim());
-        String rawEnd = body.get("endDate") != null ? String.valueOf(body.get("endDate")).trim() : "";
-        LocalDate end = rawEnd.isEmpty() ? null : LocalDate.parse(rawEnd);
-
-        RecurringTransaction rt = new RecurringTransaction(type, category, method, amount, desc, freq, start, end, true);
-        recurringManager.addRecurring(rt);
-        recurringManager.processDueTransactions(transactionManager);
-        return ResponseEntity.status(HttpStatus.CREATED).body(list());
+    public ResponseEntity<List<Map<String, Object>>> create(@Valid @RequestBody RecurringRequest req) {
+        UserEntity user = currentUserService.requireUser();
+        return ResponseEntity.status(HttpStatus.CREATED).body(recurringService.create(user, req));
     }
 
     @PatchMapping("/{id}/toggle")
-    public ResponseEntity<List<Map<String, Object>>> toggle(@PathVariable String id) {
-        return recurringManager.toggleActive(id) ? ResponseEntity.ok(list()) : ResponseEntity.notFound().build();
+    public ResponseEntity<List<Map<String, Object>>> toggle(@PathVariable UUID id) {
+        return ResponseEntity.ok(recurringService.toggle(currentUserService.requireUserId(), id));
     }
 
     @PostMapping("/process")
     public Map<String, Object> processDue() {
-        int generated = recurringManager.processDueTransactions(transactionManager);
-        return Map.of("generatedCount", generated, "items", list());
+        UUID userId = currentUserService.requireUserId();
+        int generated = recurringService.processDueForUser(userId);
+        return Map.of("generatedCount", generated, "items", recurringService.list(userId));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        return recurringManager.deleteRecurring(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        recurringService.delete(currentUserService.requireUserId(), id);
+        return ResponseEntity.noContent().build();
     }
 }
