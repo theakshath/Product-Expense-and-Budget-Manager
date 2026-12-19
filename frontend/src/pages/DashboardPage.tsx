@@ -6,6 +6,7 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { fetchWithCache, getCachedData } from '../api/dataCache';
+import { DashboardSkeleton } from '../components/Skeletons';
 import { useAuth } from '../context/AuthContext';
 import type { DashboardResponse } from '../types';
 
@@ -58,14 +59,26 @@ export function DashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(() => getCachedData<DashboardResponse>('dashboard') ?? null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadDashboard = () => {
+    setError('');
     fetchWithCache<DashboardResponse>('dashboard', '/api/dashboard')
       .then(setData)
       .catch(e => setError(e instanceof Error ? e.message : 'Failed to load dashboard.'));
+  };
+
+  useEffect(() => {
+    loadDashboard();
   }, []);
 
-  if (error) return <div className="error-banner">{error}</div>;
-  if (!data) return <div className="card">Loading dashboard...</div>;
+  if (error && !data) {
+    return (
+      <div className="error-banner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <span>{error}</span>
+        <button className="btn btn-ghost" type="button" onClick={loadDashboard}>Retry</button>
+      </div>
+    );
+  }
+  if (!data) return <DashboardSkeleton />;
 
   const donutData = {
     labels: data.categoryExpenses.map(c => c.category),

@@ -49,11 +49,9 @@ public class FirebaseIdentityService {
         }
 
         Optional<UserIdentityEntity> existingIdentity =
-                userIdentityRepository.findByProviderAndProviderSubject(PROVIDER_FIREBASE, token.uid());
+                userIdentityRepository.findByProviderAndProviderSubjectWithUser(PROVIDER_FIREBASE, token.uid());
         if (existingIdentity.isPresent()) {
-            UUID existingUserId = existingIdentity.get().getUser().getId();
-            return userRepository.findById(existingUserId)
-                    .orElseThrow(() -> new ResourceNotFoundException("User account not found."));
+            return existingIdentity.get().getUser();
         }
 
         String normalizedEmail = normalizeEmail(token.email(), token.uid());
@@ -158,6 +156,7 @@ public class FirebaseIdentityService {
                 new Object[]{"Investment", "INCOME", "#6366F1"},
                 new Object[]{"Gift", "INCOME", "#14B8A6"}
         );
+        java.util.ArrayList<CategoryEntity> entities = new java.util.ArrayList<>(defaults.size());
         for (Object[] d : defaults) {
             CategoryEntity cat = new CategoryEntity();
             cat.setUser(user);
@@ -166,7 +165,8 @@ public class FirebaseIdentityService {
             cat.setType((String) d[1]);
             cat.setColorHex((String) d[2]);
             cat.setDefaultCategory(true);
-            categoryRepository.save(cat);
+            entities.add(cat);
         }
+        categoryRepository.saveAll(entities);
     }
 }

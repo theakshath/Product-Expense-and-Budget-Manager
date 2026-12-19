@@ -12,7 +12,7 @@ import {
   type User as FirebaseUser,
 } from 'firebase/auth';
 import { apiRequest, apiUrl, setAccessToken, setTokenProvider, setUnauthorizedHandler } from '../api/client';
-import { clearAllCache, setCacheUser } from '../api/dataCache';
+import { clearAllCache, fetchWithCache, setCacheUser } from '../api/dataCache';
 import {
   firebaseAuth,
   formatFirebaseError,
@@ -82,9 +82,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(profile);
       setFirebaseUser(fbUser);
       setEmailVerified(fbUser.emailVerified);
-      const s = await apiRequest<AppSettings>('/api/settings');
-      setSettings(s);
-      applyTheme(s);
+      setLoading(false);
+      // Load settings and prefetch dashboard in parallel once user exists
+      const [settingsRes] = await Promise.allSettled([
+        apiRequest<AppSettings>('/api/settings'),
+        fetchWithCache('dashboard', '/api/dashboard'),
+      ]);
+      if (settingsRes.status === 'fulfilled') {
+        setSettings(settingsRes.value);
+        applyTheme(settingsRes.value);
+      }
     })().finally(() => {
       syncInFlightRef.current = null;
     });
@@ -118,26 +125,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setLoading(false);
           }
         } else {
-          // Check legacy refresh-cookie session during transition
+          // Only probe legacy refresh cookie if a legacy session was previously established
           setTokenProvider(null);
-          try {
-            const res = await fetch(apiUrl('/api/auth/refresh'), { method: 'POST', credentials: 'include' });
-            if (res.ok) {
-              const data: AuthResponse = await res.json();
-              setAccessToken(data.accessToken);
-              setCacheUser(data.user.id);
-              setUser(data.user);
-              setEmailVerified(true);
-              await refreshSettings();
-            } else {
+          const hasLegacySession = localStorage.getItem('em_legacy_session') === '1';
+          if (hasLegacySession) {
+            try {
+              const res = await fetch(apiUrl('/api/auth/refresh'), { method: 'POST', credentials: 'include' });
+              if (res.ok) {
+                const data: AuthResponse = await res.json();
+                setAccessToken(data.accessToken);
+                setCacheUser(data.user.id);
+                setUser(data.user);
+                setEmailVerified(true);
+                await refreshSettings();
+              } else {
+                localStorage.removeItem('em_legacy_session');
+                clearAllCache();
+                setUser(null);
+                setAccessToken(null);
+              }
+            } catch {
               clearAllCache();
               setUser(null);
               setAccessToken(null);
+            } finally {
+              setFirebaseUser(null);
+              setLoading(false);
             }
-          } catch {
+          } else {
+            clearAllCache();
             setUser(null);
             setAccessToken(null);
-          } finally {
             setFirebaseUser(null);
             setLoading(false);
           }
@@ -178,7 +196,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
+    localStorage.setItem('em_legacy_session', '1');
     setAccessToken(data.accessToken);
+    setCacheUser(data.user.id);
     setUser(data.user);
     await refreshSettings();
   };
@@ -206,7 +226,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ fullName, email, password }),
     });
+    localStorage.setItem('em_legacy_session', '1');
     setAccessToken(data.accessToken);
+    setCacheUser(data.user.id);
     setUser(data.user);
     await refreshSettings();
   };
@@ -261,11 +283,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    const hadLegacy = localStorage.getItem('em_legacy_session') === '1';
+    localStorage.removeItem('em_legacy_session');
     try {
       if (isFirebaseConfigured && firebaseAuth && firebaseAuth.currentUser) {
         await signOut(firebaseAuth);
       }
-      await apiRequest<void>('/api/auth/logout', { method: 'POST' });
+      if (hadLegacy) {
+        await apiRequest<void>('/api/auth/logout', { method: 'POST' });
+      }
     } catch {
       // Ignore backend logout errors when clearing client state
     } finally {
@@ -283,7 +309,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error('Could not establish Google sign-in session.');
     }
     const data: AuthResponse = await res.json();
+    localStorage.setItem('em_legacy_session', '1');
     setAccessToken(data.accessToken);
+    setCacheUser(data.user.id);
     setUser(data.user);
     await refreshSettings();
   };

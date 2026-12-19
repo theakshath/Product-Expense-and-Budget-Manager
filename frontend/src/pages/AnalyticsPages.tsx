@@ -1,23 +1,43 @@
 import React, { useEffect, useState } from 'react';
+import {
+  ArcElement, BarElement, CategoryScale, Chart as ChartJS,
+  Legend, LinearScale, Tooltip
+} from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { apiRequest, downloadFile } from '../api/client';
+import { fetchWithCache, getCachedData, invalidateCachePrefixes } from '../api/dataCache';
+import { PageSkeleton } from '../components/Skeletons';
 import { useAuth } from '../context/AuthContext';
 import { statusBadgeClass } from './DashboardPage';
 import type { CalendarResponse, CategoryItem, ReportSummaryResponse } from '../types';
 
+ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement);
+
 export function ReportsPage() {
   const { formatMoney } = useAuth();
-  const [data, setData] = useState<ReportSummaryResponse | null>(null);
+  const [data, setData] = useState<ReportSummaryResponse | null>(() => getCachedData<ReportSummaryResponse>('reports') ?? null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    apiRequest<ReportSummaryResponse>('/api/reports/summary')
+  const loadReports = () => {
+    setError('');
+    fetchWithCache<ReportSummaryResponse>('reports', '/api/reports/summary')
       .then(setData)
       .catch(e => setError(e instanceof Error ? e.message : 'Failed to load reports.'));
+  };
+
+  useEffect(() => {
+    loadReports();
   }, []);
 
-  if (error) return <div className="error-banner">{error}</div>;
-  if (!data) return <div className="card">Loading reports...</div>;
+  if (error && !data) {
+    return (
+      <div className="error-banner" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <span>{error}</span>
+        <button className="btn btn-ghost" type="button" onClick={loadReports}>Retry</button>
+      </div>
+    );
+  }
+  if (!data) return <PageSkeleton />;
 
   return (
     <>
@@ -120,17 +140,19 @@ export function ReportsPage() {
 export function CalendarPage() {
   const { formatMoney } = useAuth();
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
-  const [cal, setCal] = useState<CalendarResponse | null>(null);
+  const [cal, setCal] = useState<CalendarResponse | null>(() => getCachedData<CalendarResponse>(`calendar:${new Date().toISOString().slice(0, 7)}`) ?? null);
   const [selectedDay, setSelectedDay] = useState<CalendarResponse['days'][number] | null>(null);
 
   useEffect(() => {
-    apiRequest<CalendarResponse>(`/api/calendar?month=${month}`).then(res => {
+    const cached = getCachedData<CalendarResponse>(`calendar:${month}`);
+    if (cached) setCal(cached);
+    fetchWithCache<CalendarResponse>(`calendar:${month}`, `/api/calendar?month=${month}`).then(res => {
       setCal(res);
       setSelectedDay(null);
     });
   }, [month]);
 
-  if (!cal) return <div className="card">Loading calendar...</div>;
+  if (!cal) return <PageSkeleton />;
 
   const blanks = Array.from({ length: cal.firstDayOfWeek - 1 });
 
@@ -190,13 +212,17 @@ export function CalendarPage() {
 }
 
 export function CategoriesPage() {
-  const [items, setItems] = useState<CategoryItem[]>([]);
+  const [items, setItems] = useState<CategoryItem[]>(() => getCachedData<CategoryItem[]>('categories') ?? []);
   const [name, setName] = useState('');
   const [type, setType] = useState<'EXPENSE' | 'INCOME' | 'BOTH'>('EXPENSE');
   const [colorHex, setColorHex] = useState('#10B981');
   const [error, setError] = useState('');
 
-  const load = () => apiRequest<CategoryItem[]>('/api/categories').then(setItems);
+  const load = async (forceRefresh = false) => {
+    if (forceRefresh) invalidateCachePrefixes('categories');
+    const res = await fetchWithCache<CategoryItem[]>('categories', '/api/categories');
+    setItems(res);
+  };
   useEffect(() => { load().catch(e => setError(e.message)); }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -208,7 +234,8 @@ export function CategoriesPage() {
         body: JSON.stringify({ name, type, colorHex }),
       });
       setName('');
-      await load();
+      invalidateCachePrefixes('categories', 'dashboard', 'reports');
+      await load(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create category.');
     }
@@ -218,7 +245,8 @@ export function CategoriesPage() {
     setError('');
     try {
       await apiRequest(`/api/categories/${id}`, { method: 'DELETE' });
-      await load();
+      invalidateCachePrefixes('categories', 'dashboard', 'reports');
+      await load(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Cannot delete category.');
     }
