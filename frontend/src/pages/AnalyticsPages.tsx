@@ -406,48 +406,52 @@ export function SettingsPage() {
         </form>
       </div>
 
-      <div className="card">
-        <h3 style={{ marginBottom: 8 }}>Connected Accounts</h3>
-        <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 14 }}>
-          Link your Google account for one-click sign-in without merging separate accounts.
-        </p>
-        {identities.some(i => i.provider === 'GOOGLE') ? (
-          <div className="badge badge-green">
-            Google Linked ({identities.find(i => i.provider === 'GOOGLE')?.verifiedEmail})
-          </div>
-        ) : (
-          <button
-            className="btn btn-ghost"
-            onClick={async () => {
-              setError('');
-              try {
-                const res = await apiRequest<{ authorizeUrl: string }>('/api/auth/google/link-intent', { method: 'POST' });
-                window.location.href = res.authorizeUrl;
-              } catch (err) {
-                setError(err instanceof Error ? err.message : 'Could not initiate Google linking.');
-              }
-            }}
-          >
-            Link Google Account
-          </button>
-        )}
-      </div>
-
-      <div className="card">
-        <h3 style={{ marginBottom: 8 }}>Data Backup &amp; Restore</h3>
-        <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 14 }}>
-          Export all your account data as a JSON bundle or import a previously exported backup.
-        </p>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button className="btn btn-primary" onClick={() => void downloadFile('/api/backup/export', 'expense_manager_backup.json')}>
-            Download JSON Backup
-          </button>
-          <label className="btn btn-ghost" style={{ cursor: 'pointer' }}>
-            Import JSON Backup
-            <input type="file" accept=".json,application/json" onChange={e => void handleImport(e)} style={{ display: 'none' }} />
-          </label>
+      {false && (
+        <div className="card">
+          <h3 style={{ marginBottom: 8 }}>Connected Accounts</h3>
+          <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 14 }}>
+            Link your Google account for one-click sign-in without merging separate accounts.
+          </p>
+          {identities.some(i => i.provider === 'GOOGLE') ? (
+            <div className="badge badge-green">
+              Google Linked ({identities.find(i => i.provider === 'GOOGLE')?.verifiedEmail})
+            </div>
+          ) : (
+            <button
+              className="btn btn-ghost"
+              onClick={async () => {
+                setError('');
+                try {
+                  const res = await apiRequest<{ authorizeUrl: string }>('/api/auth/google/link-intent', { method: 'POST' });
+                  window.location.href = res.authorizeUrl;
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Could not initiate Google linking.');
+                }
+              }}
+            >
+              Link Google Account
+            </button>
+          )}
         </div>
-      </div>
+      )}
+
+      {false && (
+        <div className="card">
+          <h3 style={{ marginBottom: 8 }}>Data Backup &amp; Restore</h3>
+          <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 14 }}>
+            Export all your account data as a JSON bundle or import a previously exported backup.
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button className="btn btn-primary" onClick={() => void downloadFile('/api/backup/export', 'expense_manager_backup.json')}>
+              Download JSON Backup
+            </button>
+            <label className="btn btn-ghost" style={{ cursor: 'pointer' }}>
+              Import JSON Backup
+              <input type="file" accept=".json,application/json" onChange={e => void handleImport(e)} style={{ display: 'none' }} />
+            </label>
+          </div>
+        </div>
+      )}
     </>
   );
 }

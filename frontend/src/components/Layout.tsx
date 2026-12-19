@@ -18,7 +18,7 @@ const NAV_ITEMS = [
   { to: '/calendar', label: 'Calendar', icon: Calendar },
   { to: '/categories', label: 'Categories', icon: Tags },
   { to: '/settings', label: 'Settings', icon: Settings },
-  { to: '/about', label: 'About', icon: Info },
+  { to: '/about', label: 'About', icon: Info, hidden: true },
 ];
 
 export function Layout() {
@@ -70,12 +70,12 @@ export function Layout() {
           <div className="brand-mark">{settings.currencySymbol || '₹'}</div>
           <div>
             <div style={{ fontWeight: 700, fontSize: 15 }}>ExpenseManager</div>
-            <div style={{ fontSize: 12, color: '#94a3b8' }}>Web Edition</div>
+            {false && <div style={{ fontSize: 12, color: '#94a3b8' }}>Web Edition</div>}
           </div>
         </div>
 
         <nav className="nav-list">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {NAV_ITEMS.filter(item => !item.hidden).map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}

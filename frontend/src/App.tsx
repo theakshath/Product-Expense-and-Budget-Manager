@@ -55,7 +55,7 @@ export function App() {
             <Route path="/calendar" element={<Suspense fallback={<PageSkeleton />}><CalendarPage /></Suspense>} />
             <Route path="/categories" element={<Suspense fallback={<PageSkeleton />}><CategoriesPage /></Suspense>} />
             <Route path="/settings" element={<Suspense fallback={<PageSkeleton />}><SettingsPage /></Suspense>} />
-            <Route path="/about" element={<Suspense fallback={<PageSkeleton />}><AboutPage /></Suspense>} />
+            <Route path="/about" element={false ? <Suspense fallback={<PageSkeleton />}><AboutPage /></Suspense> : <Navigate to="/dashboard" replace />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

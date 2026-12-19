@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #070b16;
+        --ink: #f8fafc;
+        --muted: #94a3b8;
+        --blue: #38bdf8;
+        --purple: #8b5cf6;
+        --font-display: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: var(--font-display);
+        color: var(--ink);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+                    radial-gradient(circle at 80% 75%, rgba(139, 92, 246, 0.16), transparent 50%),
+                    #070b16;
+        overflow: hidden;
+      }
+      .bg-grid {
+        position: absolute;
+        inset: -80px;
+        background-image:
+          linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+        background-size: 64px 64px;
+        pointer-events: none;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .scene-center {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 140px;
+      }
+      .logo-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 28px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        box-shadow: 0 0 40px rgba(56, 189, 248, 0.18);
+        margin-bottom: 34px;
+      }
+      .logo-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        font-weight: 800;
+        color: #070b16;
+      }
+      .logo-name {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .hero-title {
+        font-size: 86px;
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #c4b5fd 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 24px;
+      }
+      .hero-sub {
+        font-size: 32px;
+        font-weight: 400;
+        color: var(--muted);
+        max-width: 980px;
+        line-height: 1.45;
+      }
+      .stage-video-clip {
+        position: absolute;
+        left: 64px;
+        top: 44px;
+        width: 1792px;
+        height: 992px;
+        border-radius: 20px;
+        border: 1.5px solid rgba(56, 189, 248, 0.3);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 60px rgba(139, 92, 246, 0.14);
+        object-fit: cover;
+        background: #0b1120;
+        opacity: 0;
+      }
+      .lower-third-clip {
+        position: absolute;
+        left: 104px;
+        bottom: 84px;
+        width: auto;
+        height: auto;
+        inset: auto auto 84px 104px;
+      }
+      .lower-third-inner {
+        padding: 18px 30px;
+        border-radius: 16px;
+        background: rgba(7, 11, 22, 0.88);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+      }
+      .lt-tag {
+        font-size: 16px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--blue);
+        margin-bottom: 6px;
+      }
+      .lt-title {
+        font-size: 30px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+      }
+      .url-pill {
+        margin-top: 36px;
+        padding: 18px 36px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(139, 92, 246, 0.2));
+        border: 1.5px solid rgba(56, 189, 248, 0.45);
+        font-size: 28px;
+        font-weight: 600;
+        color: #e0f2fe;
+        letter-spacing: -0.01em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="100"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="bg-grid" class="bg-grid"></div>
+
+      <!-- SCENE 1: CINEMATIC INTRO (0-10s) -->
+      <div id="scene1" class="clip" data-start="0" data-duration="10" data-track-index="1">
+        <div id="s1-inner" class="scene-center">
+          <div class="logo-pill">
+            <div class="logo-mark">₹</div>
+            <div class="logo-name">ExpenseManager</div>
+          </div>
+          <h1 class="hero-title">Product Expense &amp;<br />Budget Manager</h1>
+          <p class="hero-sub">Clarity, control, and real-time financial intelligence for every goal.</p>
+        </div>
+      </div>
+
+      <!-- SCENE 2: DASHBOARD (10-25s) -->
+      <video id="vid2" class="clip stage-video-clip" src="assets/scene2.mp4" data-start="10" data-duration="15" data-track-index="2" muted></video>
+      <div id="s2-lt" class="clip lower-third-clip" data-start="10.4" data-duration="13.8" data-track-index="3">
+        <div id="s2-lt-inner" class="lower-third-inner">
+          <div class="lt-tag" data-layout-ignore>01 • Live Command Center</div>
+          <div class="lt-title">Dashboard KPIs &amp; Financial Health Score</div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: TRANSACTIONS (25-40s) -->
+      <video id="vid3" class="clip stage-video-clip" src="assets/scene3.mp4" data-start="25" data-duration="15" data-track-index="2" muted></video>
+      <div id="s3-lt" class="clip lower-third-clip" data-start="25.4" data-duration="13.8" data-track-index="3">
+        <div id="s3-lt-inner" class="lower-third-inner">
+          <div class="lt-tag" data-layout-ignore>02 • Instant Tracking</div>
+          <div class="lt-title">Add Income, Expenses &amp; Real-Time Filtering</div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: BUDGET & PLANNING (40-58s) -->
+      <video id="vid4" class="clip stage-video-clip" src="assets/scene4.mp4" data-start="40" data-duration="18" data-track-index="2" muted></video>
+      <div id="s4-lt" class="clip lower-third-clip" data-start="40.4" data-duration="16.8" data-track-index="3">
+        <div id="s4-lt-inner" class="lower-third-inner">
+          <div class="lt-tag" data-layout-ignore>03 • Financial Planning</div>
+          <div class="lt-title">Monthly Budgets, Savings Goals, Recurring &amp; Bills</div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: REPORTS & EXPORTS (58-75s) -->
+      <video id="vid5" class="clip stage-video-clip" src="assets/scene5.mp4" data-start="58" data-duration="17" data-track-index="2" muted></video>
+      <div id="s5-lt" class="clip lower-third-clip" data-start="58.4" data-duration="15.8" data-track-index="3">
+        <div id="s5-lt-inner" class="lower-third-inner">
+          <div class="lt-tag" data-layout-ignore>04 • Analytics &amp; Reporting</div>
+          <div class="lt-title">12-Month Trends, Breakdowns, CSV &amp; PDF Export</div>
+        </div>
+      </div>
+
+      <!-- SCENE 6: AUTH & SETTINGS (75-87s) -->
+      <video id="vid6" class="clip stage-video-clip" src="assets/scene6.mp4" data-start="75" data-duration="12" data-track-index="2" muted></video>
+      <div id="s6-lt" class="clip lower-third-clip" data-start="75.4" data-duration="10.8" data-track-index="3">
+        <div id="s6-lt-inner" class="lower-third-inner">
+          <div class="lt-tag" data-layout-ignore>05 • Privacy &amp; Security</div>
+          <div class="lt-title">Firebase Authentication &amp; Account Isolation</div>
+        </div>
+      </div>
+
+      <!-- SCENE 7: CINEMATIC CLOSING (87-100s) -->
+      <div id="scene7" class="clip" data-start="87" data-duration="13" data-track-index="1">
+        <div id="s7-inner" class="scene-center">
+          <div class="logo-pill">
+            <div class="logo-mark">₹</div>
+            <div class="logo-name">ExpenseManager</div>
+          </div>
+          <h2 class="hero-title" style="font-size: 74px;">Take Command of<br />Your Finances Today</h2>
+          <div class="url-pill">https://expense-manager-web-steel.vercel.app</div>
+        </div>
+      </div>
+
+      <!-- AUDIO MIX -->
+      <audio id="voiceover" class="clip" src="assets/voiceover.wav" data-start="0" data-duration="100"></audio>
+      <audio id="bgm" class="clip" src="assets/music-ducked.wav" data-start="0" data-duration="100"></audio>
+    </div>
+
+    <script>
+      gsap.set("#vid2, #vid3, #vid4, #vid5, #vid6, #s7-inner", { opacity: 0 });
+      const tl = gsap.timeline({ paused: true });
+
+      // Subtle continuous grid drift
+      tl.fromTo("#bg-grid", { x: 0, y: 0 }, { x: 40, y: 30, duration: 100, ease: "none" }, 0);
+
+      // Scene 1: Intro (visible from frame 0 with gentle scale/drift)
+      tl.fromTo("#s1-inner", { opacity: 0.92, scale: 0.98 }, { opacity: 1, scale: 1.02, duration: 9.0, ease: "sine.inOut" }, 0)
+        .to("#s1-inner", { opacity: 0, y: -18, scale: 1.05, duration: 0.7, ease: "power2.in" }, 9.2);
+
+      // Scene 2: Dashboard + zoom emphasis
+      tl.fromTo("#vid2", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 10.0)
+        .to("#vid2", { scale: 1.04, x: -16, y: 10, duration: 6.0, ease: "sine.inOut" }, 11.5)
+        .to("#vid2", { scale: 1.0, x: 0, y: 0, duration: 5.5, ease: "sine.inOut" }, 18.0)
+        .to("#vid2", { opacity: 0, duration: 0.5 }, 24.4)
+        .fromTo("#s2-lt-inner", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 10.4)
+        .to("#s2-lt-inner", { opacity: 0, y: 8, duration: 0.4 }, 23.7);
+
+      // Scene 3: Transactions
+      tl.fromTo("#vid3", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 25.0)
+        .to("#vid3", { scale: 1.04, x: -14, y: 8, duration: 7.0, ease: "sine.inOut" }, 26.5)
+        .to("#vid3", { scale: 1.0, x: 0, y: 0, duration: 4.5, ease: "sine.inOut" }, 34.0)
+        .to("#vid3", { opacity: 0, duration: 0.5 }, 39.4)
+        .fromTo("#s3-lt-inner", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 25.4)
+        .to("#s3-lt-inner", { opacity: 0, y: 8, duration: 0.4 }, 38.7);
+
+      // Scene 4: Planning
+      tl.fromTo("#vid4", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 40.0)
+        .to("#vid4", { scale: 1.03, y: 10, duration: 9.0, ease: "sine.inOut" }, 42.0)
+        .to("#vid4", { scale: 1.0, y: 0, duration: 5.5, ease: "sine.inOut" }, 51.5)
+        .to("#vid4", { opacity: 0, duration: 0.5 }, 57.4)
+        .fromTo("#s4-lt-inner", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 40.4)
+        .to("#s4-lt-inner", { opacity: 0, y: 8, duration: 0.4 }, 56.7);
+
+      // Scene 5: Reports
+      tl.fromTo("#vid5", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 58.0)
+        .to("#vid5", { scale: 1.04, x: 14, y: 8, duration: 8.0, ease: "sine.inOut" }, 60.0)
+        .to("#vid5", { scale: 1.0, x: 0, y: 0, duration: 5.0, ease: "sine.inOut" }, 68.5)
+        .to("#vid5", { opacity: 0, duration: 0.5 }, 74.4)
+        .fromTo("#s5-lt-inner", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 58.4)
+        .to("#s5-lt-inner", { opacity: 0, y: 8, duration: 0.4 }, 73.7);
+
+      // Scene 6: Auth & Settings
+      tl.fromTo("#vid6", { opacity: 0, scale: 0.98 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }, 75.0)
+        .to("#vid6", { scale: 1.03, duration: 6.0, ease: "sine.inOut" }, 76.5)
+        .to("#vid6", { opacity: 0, duration: 0.5 }, 86.4)
+        .fromTo("#s6-lt-inner", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 75.4)
+        .to("#s6-lt-inner", { opacity: 0, y: 8, duration: 0.4 }, 85.7);
+
+      // Scene 7: Closing (crisp 0.9s fade-in, then subtle scale drift)
+      tl.fromTo("#s7-inner", { opacity: 0, y: 20, scale: 0.97 }, { opacity: 1, y: 0, scale: 1.0, duration: 0.9, ease: "power3.out" }, 87.1)
+        .to("#s7-inner", { scale: 1.03, duration: 10.5, ease: "sine.inOut" }, 88.0)
+        .to("#s7-inner", { opacity: 0, duration: 0.9, ease: "power2.in" }, 99.0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

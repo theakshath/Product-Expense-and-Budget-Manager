@@ -1,0 +1,10 @@
+.demo-creds.json
+node_modules/
+hf-promo/.hyperframes/
+hf-promo/assets/
+recordings/
+audio/
+qa-frames/
+*.mp4
+*.wav
+*.webm
