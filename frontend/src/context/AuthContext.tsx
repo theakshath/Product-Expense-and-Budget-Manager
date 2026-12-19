@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -55,6 +55,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [emailVerified, setEmailVerified] = useState(true);
+  const authActionInFlightRef = useRef(false);
+  const syncInFlightRef = useRef<Promise<void> | null>(null);
 
   const applyTheme = (s: AppSettings) => {
     document.documentElement.setAttribute('data-theme', s.theme || 'Dark');
@@ -67,19 +69,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const syncBackendSession = async (fbUser: FirebaseUser) => {
-    setTokenProvider((forceRefresh = false) => fbUser.getIdToken(forceRefresh));
-    const token = await fbUser.getIdToken();
-    setAccessToken(token);
-    const [profile, s] = await Promise.all([
-      apiRequest<UserProfile>('/api/auth/me'),
-      apiRequest<AppSettings>('/api/settings'),
-    ]);
-    setCacheUser(profile.id);
-    setUser(profile);
-    setFirebaseUser(fbUser);
-    setEmailVerified(fbUser.emailVerified);
-    setSettings(s);
-    applyTheme(s);
+    if (syncInFlightRef.current) {
+      return syncInFlightRef.current;
+    }
+    const run = (async () => {
+      setTokenProvider((forceRefresh = false) => fbUser.getIdToken(forceRefresh));
+      const token = await fbUser.getIdToken();
+      setAccessToken(token);
+      // Provision/load user first so user_settings is guaranteed committed before /api/settings runs
+      const profile = await apiRequest<UserProfile>('/api/auth/me');
+      setCacheUser(profile.id);
+      setUser(profile);
+      setFirebaseUser(fbUser);
+      setEmailVerified(fbUser.emailVerified);
+      const s = await apiRequest<AppSettings>('/api/settings');
+      setSettings(s);
+      applyTheme(s);
+    })().finally(() => {
+      syncInFlightRef.current = null;
+    });
+    syncInFlightRef.current = run;
+    return run;
   };
 
   useEffect(() => {
@@ -93,6 +103,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (isFirebaseConfigured && firebaseAuth) {
       const unsubscribe = onAuthStateChanged(firebaseAuth, async (fbUser) => {
+        if (authActionInFlightRef.current) {
+          return;
+        }
         if (fbUser) {
           try {
             await syncBackendSession(fbUser);
@@ -172,6 +185,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (fullName: string, email: string, password: string) => {
     if (isFirebaseConfigured && firebaseAuth) {
+      authActionInFlightRef.current = true;
       try {
         const cred = await createUserWithEmailAndPassword(firebaseAuth, email.trim(), password);
         if (fullName.trim()) {
@@ -183,6 +197,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       } catch (err) {
         throw new Error(formatFirebaseError(err, 'Registration failed.'));
+      } finally {
+        authActionInFlightRef.current = false;
       }
     }
 

@@ -16,5 +16,8 @@ service-account*.json
 *.log
 *.class
 .neon
+.vercel
 node_modules/
 backups/
+
+.vercel

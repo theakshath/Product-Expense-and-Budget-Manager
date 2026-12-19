@@ -17,11 +17,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
     private final FirebaseTokenVerifier tokenVerifier;
     private final FirebaseIdentityService identityService;
+    private final ConcurrentHashMap<String, Object> uidLocks = new ConcurrentHashMap<>();
 
     public FirebaseAuthenticationFilter(FirebaseTokenVerifier tokenVerifier,
                                         FirebaseIdentityService identityService) {
@@ -41,7 +43,11 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
                 try {
                     VerifiedFirebaseToken verified = tokenVerifier.verifyIdToken(token);
                     if (verified != null) {
-                        UserEntity user = identityService.resolveOrProvisionUser(verified);
+                        Object lock = uidLocks.computeIfAbsent(verified.uid(), k -> new Object());
+                        UserEntity user;
+                        synchronized (lock) {
+                            user = identityService.resolveOrProvisionUser(verified);
+                        }
                         if (user.isEnabled()) {
                             UserPrincipal principal = new UserPrincipal(user);
                             UsernamePasswordAuthenticationToken authentication =
